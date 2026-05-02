@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Çubuk Adam Oyunu</title>
+
+<style>
+body {
+    margin: 0;
+    background: #222;
+    color: white;
+    font-family: Arial;
+}
+
+/* UI */
+#gold, #nameBox {
+    position: absolute;
+    left: 10px;
+}
+
+#gold { top: 10px; }
+#nameBox { top: 40px; }
+
+#shopBtn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+/* Stickman */
+#stickman {
+    position: absolute;
+    width: 50px;
+    height: 100px;
+    cursor: grab;
+}
+
+.head {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: white;
+    margin: auto;
+}
+
+.body {
+    width: 4px;
+    height: 40px;
+    background: white;
+    margin: auto;
+}
+
+.arms, .legs {
+    height: 4px;
+    background: white;
+    margin-top: 5px;
+}
+
+/* Shop */
+#shop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 25vw;
+    height: 100vh;
+    background: #333;
+    padding: 10px;
+    display: none;
+    resize: both;
+    overflow: auto;
+    border-left: 2px solid #555;
+}
+
+.item {
+    background: #444;
+    margin: 5px 0;
+    padding: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="gold">Altın: 100</div>
+
+<div id="nameBox">
+    İsim: <span id="playerName">Oyuncu</span><br>
+    <input id="nameInput" placeholder="Yeni isim">
+    <button onclick="changeName()">Değiştir</button>
+    <div id="cooldown"></div>
+</div>
+
+<button id="shopBtn">Dükkan</button>
+
+<div id="stickman">
+    <div class="head" id="head"></div>
+    <div class="body" id="body"></div>
+    <div class="arms" id="arms"></div>
+    <div class="legs" id="legs"></div>
+</div>
+
+<div id="shop">
+    <button onclick="showTab('clothes')">Alt/Üst</button>
+    <button onclick="showTab('accessories')">Aksesuar</button>
+    <button onclick="showTab('gloves')">Eldiven</button>
+
+    <div id="shopContent"></div>
+</div>
+
+<script>
+let gold = 100;
+let canChangeName = true;
+let cooldownTime = 89; // 1 dk 29 sn
+
+const goldText = document.getElementById("gold");
+const shop = document.getElementById("shop");
+
+document.getElementById("shopBtn").onclick = () => {
+    shop.style.display = shop.style.display === "none" ? "block" : "none";
+};
+
+/* SHOP ITEMS */
+const items = {
+    clothes: [
+        { name: "Kırmızı Üst", price: 20, apply: () => body.style.background = "red" },
+        { name: "Mavi Alt", price: 20, apply: () => legs.style.background = "blue" }
+    ],
+    accessories: [
+        { name: "Şapka", price: 30, apply: () => head.style.background = "yellow" },
+        { name: "Gözlük", price: 25, apply: () => head.style.border = "3px solid black" }
+    ],
+    gloves: [
+        { name: "Siyah Eldiven", price: 15, apply: () => arms.style.background = "black" },
+        { name: "Yeşil Eldiven", price: 15, apply: () => arms.style.background = "green" }
+    ]
+};
+
+function showTab(tab) {
+    const container = document.getElementById("shopContent");
+    container.innerHTML = "";
+
+    items[tab].forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerText = item.name + " - " + item.price;
+
+        div.onclick = () => {
+            if (gold >= item.price) {
+                gold -= item.price;
+                goldText.innerText = "Altın: " + gold;
+                item.apply();
+            } else {
+                alert("Altın yok!");
+            }
+        };
+
+        container.appendChild(div);
+    });
+}
+
+/* DRAG */
+const stickman = document.getElementById("stickman");
+let dragging = false;
+
+stickman.onmousedown = () => dragging = true;
+document.onmouseup = () => dragging = false;
+
+document.onmousemove = (e) => {
+    if (dragging) {
+        stickman.style.left = e.clientX + "px";
+        stickman.style.top = e.clientY + "px";
+    }
+};
+
+/* NAME SYSTEM */
+function changeName() {
+    if (!canChangeName) return;
+
+    const input = document.getElementById("nameInput").value;
+    if (input.trim() === "") return;
+
+    document.getElementById("playerName").innerText = input;
+
+    canChangeName = false;
+    startCooldown();
+}
+
+function startCooldown() {
+    let time = cooldownTime;
+    const cdText = document.getElementById("cooldown");
+
+    const interval = setInterval(() => {
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+
+        cdText.innerText = `Bekleme: ${min}:${sec < 10 ? "0"+sec : sec}`;
+
+        time--;
+
+        if (time < 0) {
+            clearInterval(interval);
+            cdText.innerText = "Hazır!";
+            canChangeName = true;
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
